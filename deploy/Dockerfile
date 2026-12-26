@@ -7,15 +7,17 @@ RUN npm ci
 COPY frontend .
 RUN npm run build
 
-FROM ghcr.io/astral-sh/uv:0.11-python3.12-bookworm-slim
+FROM python:3.12-slim-bookworm
+RUN pip install --no-cache-dir uv==0.11.32
 WORKDIR /app
-ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_CACHE_DIR=/tmp/uv \
+ENV UV_PYTHON_DOWNLOADS=never UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_CACHE_DIR=/tmp/uv \
     HOME=/data/home MEDIA_DIR=/data/media CONFIG_DIR=/app/config STATIC_DIR=/app/web \
     SURREAL_URL=surrealkv:///data/db CACTUS_TELEMETRY=0 LOG_DIR=/data/logs HOST=0.0.0.0 PORT=7860
 COPY backend/pyproject.toml backend/uv.lock backend/.python-version ./
-RUN uv sync --frozen --no-dev --no-install-project --extra vision
+# The cache is removed in each step: it belongs to root, and uv refuses to start for the app user if it cannot open it.
+RUN uv sync --frozen --no-dev --no-install-project --extra vision && rm -rf /tmp/uv
 COPY backend/src ./src
-RUN uv sync --frozen --no-dev --no-editable --extra vision
+RUN uv sync --frozen --no-dev --no-editable --extra vision && rm -rf /tmp/uv
 COPY backend/config ./config
 COPY --from=web /web/dist ./web
 RUN useradd --uid 1000 --no-create-home app && mkdir -p /data/home /data/media && chown -R app /data

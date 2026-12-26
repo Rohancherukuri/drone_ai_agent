@@ -10,8 +10,9 @@ import asyncio
 import json
 import re
 from datetime import tzinfo
+from typing import Any
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, ValidationError, field_validator
 
 from ..domain.models import Alert, Event, Review
 from ..logs import get_logger, timed
@@ -36,6 +37,20 @@ class Verdict(BaseModel):
     assessment: str
     action: str
     concerns: str = ""
+
+    @field_validator("assessment", "action", "concerns", mode="before")
+    @classmethod
+    def _as_text(cls, value: Any) -> Any:
+        """Small models often send a list, or null, where a sentence was asked for."""
+        if isinstance(value, list):
+            return " ".join(str(v).strip() for v in value)
+        return "" if value is None else value
+
+    @field_validator("verdict", mode="before")
+    @classmethod
+    def _as_key(cls, value: Any) -> Any:
+        """Accept 'Needs check' for 'needs_check'."""
+        return re.sub(r"[\s-]+", "_", value.strip().lower()) if isinstance(value, str) else value
 
 
 def case_file(alert: Alert, events: list[Event], tz: tzinfo) -> str:

@@ -72,7 +72,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 6
-      start_period: 90s
+      start_period: 300s  # the first start downloads the search model
 
   # Each worker analyses one mission at a time: docker compose up --scale worker=3
   worker:

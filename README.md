@@ -274,7 +274,7 @@ Everything is linked. Click an object anywhere and it is followed in the picture
 
 ```powershell
 cd backend
-uv run pytest                          # 67 tests, 3 are skipped without redis-server
+uv run pytest                          # 68 tests, 3 are skipped without redis-server
 uv run ruff check src tests            # style, docstrings, type hints present
 uv run mypy                            # types
 ```
@@ -283,9 +283,8 @@ They cover the examples in the brief, a full day that must raise exactly ten ale
 
 ## Known limits
 
-- **The real models have not been measured.** The connections to them are tested with a stand-in server. Simulated frames carry text descriptions, so results on them say nothing about vision accuracy.
+- **Vision accuracy has not been measured.** Summaries have run on a real Qwen 3.5 4B; Mirage and Qwen have not been scored on real pictures. Simulated frames carry text descriptions, so results on them say nothing about vision accuracy.
 - **Not tested on real drone footage.** Mirage and Qwen are general models. People seen from above are only a few pixels tall, so expect misses.
-- **The Docker images have not been built yet.**
 - Two identical vehicles count as one, because number plates are not read.
 - There is one shared access key and no user accounts.
 

@@ -132,7 +132,7 @@ Before real use this also needs user accounts with per-site permissions (there i
 
 ## Testing
 
-67 automated tests run the real API, LangGraph and SurrealDB. They cover:
+68 automated tests run the real API, LangGraph and SurrealDB. They cover:
 
 - the assignment's examples: truck logged at the garage at 12:00, loitering alert at 00:01, second entry recognised
 - a full simulated day that must raise exactly ten expected alerts, and a quiet morning that must raise none

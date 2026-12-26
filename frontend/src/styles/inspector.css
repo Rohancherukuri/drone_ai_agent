@@ -4,7 +4,7 @@
 .badge { background: var(--picked); color: var(--ink); border-radius: 9px; font-size: .78rem; font-weight: 650; padding: 0 .4rem; margin-left: .35rem; }
 .filter-note { display: flex; align-items: center; justify-content: space-between; background: var(--picked); padding: 0 .5rem 0 1rem; }
 .panel { flex: 1; overflow: auto; min-height: 0; } .fill { height: 100%; } .panel h2 { padding: 0 1rem .4rem; }
-.rows button { display: grid; grid-template-columns: 3rem 1fr; width: 100%; padding: .42rem 1rem; border-radius: 0; } .rows time { color: var(--muted); }
+.rows button { display: grid; grid-template-columns: max-content 1fr; column-gap: .75rem; width: 100%; padding: .42rem 1rem; border-radius: 0; } .rows time { color: var(--muted); }
 .rows button:hover, .alert-head:hover, .objects li > button:hover { background: var(--hover); } .rows .current, .alerts .current .alert-head { background: var(--picked); } .rows .current time { color: var(--ink); }
 .panel :focus-visible { outline-offset: -2px; }
 

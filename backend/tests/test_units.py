@@ -12,6 +12,7 @@ import pytest
 from fake_models import FakeModels
 from sentinel.agents.llm import Models, invented_numbers
 from sentinel.agents.questions import parse
+from sentinel.agents.review_crew import Verdict
 from sentinel.core.config import Settings
 from sentinel.domain.models import FramePacket, Telemetry
 from sentinel.kernels.geometry import ZoneIndex, change_score, ground_to_pixel, pixel_to_ground
@@ -221,3 +222,14 @@ async def test_model_check_is_right_the_first_time_for_everyone(monkeypatch):
     with FakeModels() as fake:
         models = Models(Settings(_env_file=None, llm_base_url=fake.url))
         assert await asyncio.gather(*(models.available() for _ in range(3))) == [True, True, True]
+
+
+def test_review_survives_the_shapes_small_models_answer_in():
+    """qwen3.5:4b answers "concerns": [] every time, and each review used to be thrown away for it."""
+    base = {"verdict": "Needs check", "assessment": "Someone waited.", "action": "Send the guard."}
+    assert Verdict.model_validate({**base, "concerns": []}).concerns == ""
+    assert Verdict.model_validate({**base, "concerns": None}).concerns == ""
+    v = Verdict.model_validate({**base, "concerns": ["Who it was.", "Where they went."]})
+    assert (v.verdict, v.concerns) == ("needs_check", "Who it was. Where they went.")
+    with pytest.raises(ValueError):
+        Verdict.model_validate({**base, "assessment": {"text": "x"}})

@@ -19,7 +19,7 @@ FRAME = {"caption": "A blue pickup stops by the gate while a person waits.", "ob
 class FakeModels:
     def __init__(self):
         self.requests: list[dict] = []
-        self.dispatcher = {"verdict": "confirmed", "assessment": "Someone waited at the gate.", "action": "Send the guard.", "concerns": ""}
+        self.dispatcher = {"verdict": "confirmed", "assessment": "Someone waited at the gate.", "action": "Send the guard.", "concerns": []}
         self.summary = "A person loitered at the main gate at 00:01 and a blue Ford F150 entered twice."
         self.answer = "The blue Ford F150 entered twice, at 08:05 and 15:20."
         self.dashboard = 'root = Dashboard("Alerts", [t])\na = Query("alerts", {}, {rows: []})\nt = Table("Alerts", a.rows, ["time", "alert"])'
