@@ -9,3 +9,6 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 *.pdf
+
+_to_delete/
+Claude outputs/
