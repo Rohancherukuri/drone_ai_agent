@@ -1,0 +1,26 @@
+.inspector { background: var(--panel); display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--rule); }
+.tabs { display: flex; border-bottom: 1px solid var(--rule); padding: 0 .4rem; flex: none; }
+.tabs button { height: 44px; padding: 0 .65rem; color: var(--muted); border-radius: 0; border-bottom: 2px solid transparent; } .tabs button:hover { color: var(--ink); } .tabs [aria-selected=true] { color: var(--ink); font-weight: 650; border-color: var(--ink); }
+.badge { background: var(--picked); color: var(--ink); border-radius: 9px; font-size: .78rem; font-weight: 650; padding: 0 .4rem; margin-left: .35rem; }
+.filter-note { display: flex; align-items: center; justify-content: space-between; background: var(--picked); padding: 0 .5rem 0 1rem; }
+.panel { flex: 1; overflow: auto; min-height: 0; } .fill { height: 100%; } .panel h2 { padding: 0 1rem .4rem; }
+.rows button { display: grid; grid-template-columns: 3rem 1fr; width: 100%; padding: .42rem 1rem; border-radius: 0; } .rows time { color: var(--muted); }
+.rows button:hover, .alert-head:hover, .objects li > button:hover { background: var(--hover); } .rows .current, .alerts .current .alert-head { background: var(--picked); } .rows .current time { color: var(--ink); }
+.panel :focus-visible { outline-offset: -2px; }
+
+.briefing { display: grid; gap: 1.2rem; padding: 1.1rem 0; } .briefing > p, .briefing > div, .tally { margin: 0 1rem; } .lede { font-size: 1.08rem; line-height: 1.45; text-wrap: pretty; }
+progress { width: 100%; height: 6px; margin-top: .6rem; accent-color: var(--ink); }
+.tally { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; } .tally button { display: flex; align-items: center; gap: .55rem; width: 100%; height: 34px; border-top: 1px solid var(--rule); border-radius: 0; } .tally button:hover:enabled { background: var(--hover); } .tally b { min-width: 1.2ch; }
+
+.chips { display: flex; gap: .35rem; padding: .7rem 1rem; } .chips button { display: flex; align-items: center; gap: .4rem; border: 1px solid var(--rule); border-radius: 15px; height: 29px; padding: 0 .65rem; font-size: .87rem; } .chips button:hover { background: var(--hover); } .chips [aria-pressed=true] { border-color: var(--ink); background: var(--picked); }
+.alerts li { border-top: 1px solid var(--rule); } .alert-head { display: flex; gap: .7rem; width: 100%; padding: .65rem 1rem; border-radius: 0; font-weight: 600; } .alert-head .mark { margin-top: .28rem; } .alert-head small { margin-left: auto; font-weight: 400; } .acknowledged .alert-head { font-weight: 400; color: var(--muted); }
+.alert-body { padding: .7rem 1rem 1rem 2.55rem; display: grid; gap: .65rem; justify-items: start; } .alert-body b { display: block; font-size: .84rem; color: var(--muted); font-weight: 500; }
+.strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 100%; } .strip button { aspect-ratio: 16/9; background: #0c0d0e; overflow: hidden; border-radius: 2px; } .strip img { width: 100%; height: 100%; object-fit: cover; display: block; } .strip button:hover { outline: 2px solid var(--ink); }
+.panel-search { padding: .7rem 1rem; } .panel-search input { width: 100%; }
+
+.objects { padding: .9rem 0 .3rem; } .objects li > button { display: flex; align-items: center; gap: .65rem; width: 100%; padding: .45rem 1rem; border-radius: 0; } .objects small { margin-left: auto; white-space: nowrap; } .objects .open { background: var(--hover); } .objects .open > button { font-weight: 650; } .objects .rows { padding: 0 0 .5rem 1.35rem; } .objects .open .rows button:hover { background: var(--picked); }
+.swatch { width: 11px; height: 11px; border-radius: 2px; background: var(--c); flex: none; }
+
+.ask { height: 100%; display: flex; flex-direction: column; } .turns { flex: 1; overflow: auto; padding: 1rem; display: grid; gap: 1.4rem; align-content: start; } .turns article { display: grid; gap: .45rem; }
+.starters { display: grid; } .starters p { padding-bottom: .5rem; } .starters button { padding: .6rem 0; border-top: 1px solid var(--rule); border-radius: 0; } .starters button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ask form { display: flex; gap: .5rem; padding: .8rem 1rem; border-top: 1px solid var(--rule); } .ask input { flex: 1; }

@@ -1,0 +1,91 @@
+# Every condition under "when" must hold. Rules are validated at start-up.
+# Alerts fire from these rules alone; a language model can annotate them but never gate them.
+rules:
+  - id: loitering_night
+    title: Person loitering at night
+    severity: high
+    when: {category: person, zone_kinds: [gate, perimeter, restricted], dwell_s: 60, hours: "22:00-06:00"}
+    message: "Person loitering at {zone}, {time}."
+    recommend: "Hold the drone over {zone}, switch on the spotlight and call the on-site guard."
+  - id: loitering_day
+    title: Person lingering
+    severity: low
+    when: {category: person, zone_kinds: [gate, perimeter], dwell_s: 180, hours: "06:00-22:00"}
+    message: "Person has stayed at {zone} for {dwell}, {time}."
+    recommend: "Ask reception whether a visitor is expected."
+  - id: restricted_area
+    title: Person in restricted area
+    severity: high
+    when: {category: person, zone_kinds: [restricted]}
+    message: "Person inside {zone}, {time}."
+    recommend: "Check the access list for {zone} and send a guard if nobody is booked in."
+  - id: fence_climb
+    title: Fence breach
+    severity: critical
+    when: {category: person, activities: [climbing]}
+    message: "Person climbing at {zone}, {time}."
+    recommend: "Treat as a break-in: follow the person with the drone and call the police."
+  - id: vehicle_after_hours
+    title: Vehicle after hours
+    severity: medium
+    when: {category: vehicle, zone_kinds: [gate, interior, restricted], hours: "22:00-06:00"}
+    message: "{object} at {zone} after hours, {time}."
+    recommend: "Read the number plate and compare it with the overnight list."
+  - id: repeat_vehicle
+    title: Repeat vehicle entry
+    severity: low
+    when: {category: vehicle, entries_today: 2}
+    message: "{object} has entered {entries} times today, {time}."
+    recommend: "Confirm the vehicle is on the regular list. No action if it is staff or a known supplier."
+  - id: gate_blocked
+    title: Gate blocked
+    severity: medium
+    when: {category: vehicle, zones: [main_gate], stationary_s: 90}
+    message: "{object} is blocking {zone}, {time}."
+    recommend: "Ask the driver to move so emergency vehicles can get through."
+  - id: unattended_item
+    title: Unattended item
+    severity: medium
+    when: {category: item, stationary_s: 60, unattended_radius_m: 8}
+    message: "{object} left unattended at {zone}, {time}."
+    recommend: "Keep people away from the item and look back through the frames to see who left it."
+  - id: person_down
+    title: Person down
+    severity: critical
+    when: {category: person, activities: [lying]}
+    message: "Person lying on the ground at {zone}, {time}."
+    recommend: "Send first aid to {zone} now and keep the drone overhead."
+  - id: fire_smoke
+    title: Fire or smoke
+    severity: critical
+    when: {category: hazard}
+    message: "{object} at {zone}, {time}."
+    recommend: "Call the fire service, clear {zone} and keep the drone upwind."
+  - id: crowd
+    title: Crowd forming
+    severity: medium
+    scope: frame
+    when: {category: person, min_count: 5}
+    message: "{count} people gathered at {zone}, {time}."
+    recommend: "Check whether a gathering is planned."
+  - id: low_battery
+    title: Drone battery low
+    severity: medium
+    scope: telemetry
+    when: {field: battery_pct, below: 25}
+    message: "Drone battery at {value}%, {time}."
+    recommend: "Return to the dock and send a second drone if an incident is open."
+  - id: weak_link
+    title: Drone link weak
+    severity: medium
+    scope: telemetry
+    when: {field: link_pct, below: 30}
+    message: "Drone link quality at {value}%, {time}."
+    recommend: "Climb or fly closer to the dock. Coverage may have gaps until the link recovers."
+  - id: geofence
+    title: Drone outside property
+    severity: high
+    scope: telemetry
+    when: {outside_site_m: 10}
+    message: "Drone is outside the property boundary, {time}."
+    recommend: "Take manual control and bring the drone back inside the boundary."

@@ -1,0 +1,9 @@
+# NVIDIA GPU for Ollama and AirLLM: docker compose -f docker-compose.yml -f docker-compose.gpu.yml --profile models up --build
+services:
+  airllm:
+    deploy: &gpu
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: all, capabilities: [gpu]}]
+  ollama:
+    deploy: *gpu

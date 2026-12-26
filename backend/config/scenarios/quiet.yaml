@@ -1,0 +1,12 @@
+id: quiet
+name: Quiet morning
+description: A control run with ordinary daytime activity. It should raise no alerts.
+interval_s: 5
+patrols:
+  - name: Morning loop
+    start: "09:30:00"
+    duration_s: 120
+    flight: {path: [[0, 80, 22, 28], [40, 80, 60, 28], [80, 124, 46, 28], [120, 126, 42, 28]], battery: [97, 90]}
+    actors:
+      - {kind: vehicle, text: silver Honda City car, color: silver, path: [[0, 116, 52], [120, 116, 52]], activity: [[0, parked]]}
+      - {kind: person, text: worker in orange vest, path: [[20, 76, 56], [60, 90, 66]], activity: [[0, walking]]}

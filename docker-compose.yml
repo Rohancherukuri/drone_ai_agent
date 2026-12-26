@@ -1,0 +1,151 @@
+# Full stack:                      docker compose up --build
+# With Ollama in a container too:  docker compose --profile models up --build
+# Run the tests in a container:    docker compose run --rm tests
+# See every service's log:         docker compose exec api uv run --no-sync sentinel-logs --follow
+# The same logs are files in ./logs on your computer.
+name: drone-analyst
+
+x-backend: &backend
+  build: {context: ./backend, target: runtime}
+  image: drone-analyst-backend
+  restart: unless-stopped
+  environment: &env
+    SURREAL_URL: ws://surrealdb:8000/rpc
+    SURREAL_USER: ${SURREAL_USER:-root}
+    SURREAL_PASS: ${SURREAL_PASS:?Copy .env.example to .env and set SURREAL_PASS}
+    REDIS_URL: redis://redis:6379/0
+    LLM_BASE_URL: ${LLM_BASE_URL-http://host.docker.internal:11434/v1}
+    LLM_API_KEY: ${LLM_API_KEY:-not-needed}
+    LLM_MODEL: ${LLM_MODEL:-qwen3.5:9b}
+    VLM_MODEL: ${VLM_MODEL:-qwen3.5:9b}
+    LLM_EXTRA_BODY: ${LLM_EXTRA_BODY:-}
+    REVIEW_BASE_URL: ${REVIEW_BASE_URL:-}
+    REVIEW_MODEL: ${REVIEW_MODEL:-}
+    LLM_TIMEOUT_S: ${LLM_TIMEOUT_S:-120}
+    PERCEPTION: ${PERCEPTION:-auto}
+    VLM_INTERVAL_S: ${VLM_INTERVAL_S:-10}
+    HF_TOKEN: ${HF_TOKEN:-}
+    EMBEDDER: ${EMBEDDER:-fastembed}
+    API_KEY: ${API_KEY:-}
+    LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    OLLAMA_LOG: ${OLLAMA_LOG_FOLDER:+/ollama-logs/server.log}
+    TRUSTED_PROXIES: "*"  # only the web container can reach the API
+    LANGSMITH_TRACING: ${LANGSMITH_TRACING:-false}
+    LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+    LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-drone-analyst}
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  volumes:
+    - data:/data
+    - &logs ${LOG_FOLDER:-./logs}:/logs
+    # Ollama's own log, when Ollama runs on this computer and not in Docker.
+    - ${OLLAMA_LOG_FOLDER:-./logs/ollama}:/ollama-logs:ro
+  depends_on:
+    log-keeper: {condition: service_healthy}
+    surrealdb: {condition: service_started}
+    redis: {condition: service_healthy}
+
+services:
+  # Makes ./logs writable for every service and keeps it from growing without limit.
+  log-keeper:
+    image: redis:8-alpine  # already needed below, and all this uses is its shell
+    restart: unless-stopped
+    entrypoint: ["sh", "/log-keeper.sh"]
+    environment: {KEEP_DAYS: "${LOG_KEEP_DAYS:-14}"}
+    volumes:
+      - ./deploy/log-keeper.sh:/log-keeper.sh:ro
+      - *logs
+    healthcheck: {test: ["CMD", "test", "-f", "/tmp/ready"], interval: 2s, timeout: 2s, retries: 10}
+
+  web:
+    build: ./frontend
+    image: drone-analyst-web
+    restart: unless-stopped
+    ports: ["${WEB_PORT:-8080}:8080"]
+    volumes: [*logs]
+    depends_on:
+      api: {condition: service_healthy}
+
+  api:
+    <<: *backend
+    healthcheck:
+      test: ["CMD", "uv", "run", "--no-sync", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 90s
+
+  # Each worker analyses one mission at a time: docker compose up --scale worker=3
+  worker:
+    <<: *backend
+    command: ["uv", "run", "--no-sync", "sentinel-worker"]
+    depends_on:
+      log-keeper: {condition: service_healthy}
+      surrealdb: {condition: service_started}
+      redis: {condition: service_healthy}
+      api: {condition: service_healthy}
+
+  surrealdb:
+    image: ${SURREAL_IMAGE:-surrealdb/surrealdb:v4}
+    restart: unless-stopped
+    user: root  # so it can write to the named volume
+    command: ["start", "--log", "warn", "rocksdb:/db/analyst.db"]
+    environment:
+      SURREAL_USER: ${SURREAL_USER:-root}
+      SURREAL_PASS: ${SURREAL_PASS:?Copy .env.example to .env and set SURREAL_PASS}
+      SURREAL_LOG_FILE_ENABLED: "true"
+      SURREAL_LOG_FILE_PATH: /logs
+      SURREAL_LOG_FILE_NAME: surrealdb.log
+      SURREAL_LOG_FILE_FORMAT: json
+      SURREAL_LOG_FILE_LEVEL: info
+      SURREAL_LOG_FILE_ROTATION: daily
+    volumes: [surreal:/db, *logs]
+    depends_on: &after-keeper
+      log-keeper: {condition: service_healthy}
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--logfile", "/logs/redis.log"]
+    volumes: [redis:/data, *logs]
+    depends_on: *after-keeper
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 10}
+
+  ollama:
+    image: ollama/ollama
+    profiles: [models]
+    restart: unless-stopped
+    # Ollama only prints its log, so a copy of what it prints goes to the shared folder.
+    entrypoint: ["/bin/bash", "-c", "exec ollama serve > >(tee -a /logs/ollama.log) 2>&1"]
+    environment: {OLLAMA_CONTEXT_LENGTH: "${OLLAMA_CONTEXT_LENGTH:-16384}"}
+    volumes: [ollama:/root/.ollama, *logs]
+    depends_on: *after-keeper
+    healthcheck: {test: ["CMD", "ollama", "list"], interval: 5s, timeout: 5s, retries: 20}
+
+  ollama-pull:
+    image: ollama/ollama
+    profiles: [models]
+    environment: {OLLAMA_HOST: "http://ollama:11434", MODEL: "${LLM_MODEL:-qwen3.5:9b}", VISION: "${VLM_MODEL:-qwen3.5:9b}"}
+    entrypoint: ["/bin/sh", "-c", "ollama pull $$MODEL && ollama pull $$VISION"]
+    depends_on:
+      ollama: {condition: service_healthy}
+
+  # Optional and slow: one very large model for alert reviews. See services/airllm/README.md.
+  airllm:
+    build: ./services/airllm
+    profiles: [airllm]
+    restart: unless-stopped
+    environment:
+      AIRLLM_MODEL: ${AIRLLM_MODEL:-Qwen/Qwen3.8-27B}
+      AIRLLM_COMPRESSION: ${AIRLLM_COMPRESSION:-}
+    volumes: [airllm:/models, *logs]
+    depends_on: *after-keeper
+
+  # docker compose run --rm tests
+  tests:
+    build: {context: ./backend, target: tests}
+    profiles: [test]
+    environment: {TEST_REDIS_URL: "redis://redis:6379/1"}
+    depends_on:
+      redis: {condition: service_healthy}
+
+volumes: {data: {}, surreal: {}, redis: {}, ollama: {}, airllm: {}}

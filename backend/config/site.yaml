@@ -1,0 +1,16 @@
+# Local coordinates are metres east (x) and north (y) of the south-west corner.
+name: Hillside Works
+timezone: Asia/Kolkata
+origin: [18.5590, 73.7765]
+size_m: [160, 100]
+camera: {hfov_deg: 84, aspect: 1.7778}
+# First match wins, so list specific zones before the areas that contain them.
+zones:
+  - {id: main_gate, name: main gate, kind: gate, polygon: [[68, 12], [92, 12], [92, 24], [68, 24]], aliases: [gate, entrance, front gate]}
+  - {id: access_road, name: access road, kind: public, polygon: [[0, 0], [160, 0], [160, 12], [0, 12]], aliases: [road, street]}
+  - {id: garage, name: garage, kind: interior, polygon: [[14, 38], [52, 38], [52, 68], [14, 68]], aliases: [workshop]}
+  - {id: parking, name: parking lot, kind: interior, polygon: [[102, 28], [150, 28], [150, 60], [102, 60]], aliases: [parking, car park, lot]}
+  - {id: fuel_store, name: fuel store, kind: restricted, polygon: [[116, 68], [152, 68], [152, 92], [116, 92]], aliases: [fuel, tank, tanks]}
+  - {id: warehouse, name: warehouse, kind: interior, polygon: [[58, 66], [108, 66], [108, 92], [58, 92]], aliases: [loading bay, depot]}
+  - {id: north_fence, name: north fence, kind: perimeter, polygon: [[0, 92], [160, 92], [160, 100], [0, 100]], aliases: [fence, perimeter]}
+  - {id: yard, name: yard, kind: interior, polygon: [[0, 12], [160, 12], [160, 92], [0, 92]], aliases: [driveway, courtyard]}

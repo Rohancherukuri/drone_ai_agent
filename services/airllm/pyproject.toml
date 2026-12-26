@@ -1,0 +1,24 @@
+[project]
+name = "airllm-server"
+version = "0.1.0"
+description = "Serves one large open model through AirLLM behind an OpenAI-compatible API"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "airllm>=4.0.1,<5",
+  "transformers>=5.8,<6",  # Qwen 3.8 needs 5.8
+  "fastapi>=0.168,<1",
+  "uvicorn>=0.58",
+]
+
+[project.scripts]
+airllm-server = "airllm_server.app:main"
+
+[dependency-groups]
+dev = ["pytest>=9", "httpx>=0.28"]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

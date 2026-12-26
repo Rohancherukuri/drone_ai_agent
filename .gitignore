@@ -1,0 +1,11 @@
+.env
+.venv/
+node_modules/
+dist/
+var/
+/logs/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.pdf

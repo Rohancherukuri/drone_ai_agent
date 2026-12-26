@@ -1,0 +1,65 @@
+id: day
+name: A day at Hillside Works
+description: Nine short patrols from midnight to late evening, with routine traffic, two break-in attempts and two safety incidents.
+interval_s: 5
+patrols:
+  - name: Midnight check
+    start: "00:00:00"
+    duration_s: 180
+    flight: {path: [[0, 80, 9, 24], [180, 80, 10, 24]], battery: [96, 90]}
+    actors:
+      - {kind: person, text: person in dark hoodie, path: [[0, 78, 15], [40, 80, 16], [120, 79, 15], [150, 78, 13], [180, 60, 5]], activity: [[0, standing], [130, walking]]}
+  - name: Fuel store sweep
+    start: "02:30:00"
+    duration_s: 120
+    flight: {path: [[0, 100, 78, 26], [20, 126, 84, 26], [60, 130, 80, 26], [120, 132, 72, 26]], battery: [94, 88]}
+    actors:
+      - {kind: person, text: person in black jacket, path: [[20, 130, 98], [45, 130, 95], [60, 131, 90], [100, 134, 78], [120, 138, 77]], activity: [[0, walking], [30, climbing], [55, walking], [100, standing]]}
+  - name: Morning arrivals
+    start: "08:05:00"
+    duration_s: 120
+    flight: {path: [[0, 78, 9, 28], [30, 78, 16, 28], [70, 44, 30, 28], [120, 34, 38, 28]], battery: [97, 91]}
+    actors:
+      - {kind: vehicle, text: blue Ford F150 pickup truck, color: blue, path: [[0, 58, 7], [10, 78, 9], [20, 80, 20], [30, 80, 30], [60, 40, 32], [70, 34, 44], [120, 34, 46]], activity: [[0, driving], [72, parked]]}
+      - {kind: person, text: worker in orange vest, path: [[60, 28, 46], [120, 31, 47]], activity: [[0, walking]]}
+  - name: Noon patrol
+    start: "12:00:00"
+    duration_s: 100
+    flight: {path: [[0, 34, 40, 26], [40, 40, 42, 26], [70, 80, 58, 28], [100, 86, 60, 28]], battery: [95, 90]}
+    actors:
+      - {kind: vehicle, text: blue Ford F150 pickup truck, color: blue, path: [[0, 34, 46], [100, 34, 46]], activity: [[0, parked]]}
+      - {kind: vehicle, text: white Ford Transit van, color: white, path: [[0, 80, 68], [100, 80, 68]], activity: [[0, parked]]}
+      - {kind: person, text: worker in orange vest, path: [[50, 84, 64], [75, 90, 67], [100, 84, 66]], activity: [[0, walking]]}
+  - name: Truck leaves
+    start: "12:45:00"
+    duration_s: 70
+    flight: {path: [[0, 50, 26, 28], [40, 78, 12, 28], [70, 84, 6, 28]], battery: [93, 90]}
+    actors:
+      - {kind: vehicle, text: blue Ford F150 pickup truck, color: blue, path: [[0, 40, 32], [25, 76, 32], [40, 80, 22], [50, 80, 9], [70, 118, 7]], activity: [[0, driving]]}
+  - name: Afternoon gate watch
+    start: "15:20:00"
+    duration_s: 150
+    flight: {path: [[0, 80, 9, 28], [150, 80, 11, 28]], battery: [96, 90]}
+    actors:
+      - {kind: vehicle, text: blue Ford F150 pickup truck, color: blue, path: [[0, 100, 7], [10, 82, 9], [20, 80, 20], [35, 80, 40], [50, 80, 58]], activity: [[0, driving]]}
+      - {kind: vehicle, text: red Tata Ace truck, color: red, path: [[45, 60, 7], [52, 78, 9], [58, 80, 17], [150, 80, 17]], activity: [[45, driving], [58, parked]]}
+  - name: Shift change
+    start: "17:30:00"
+    duration_s: 120
+    flight: {path: [[0, 84, 58, 26], [120, 86, 60, 26]], battery: [94, 89]}
+    actors:
+      - {kind: person, text: person in grey shirt, path: [[0, 78, 60], [15, 86, 67], [35, 100, 56], [60, 118, 44]], activity: [[0, walking]]}
+      - {kind: item, text: red backpack, path: [[15, 86.5, 67.5], [120, 86.5, 67.5]]}
+  - name: Evening car park round
+    start: "19:10:00"
+    duration_s: 90
+    flight: {path: [[0, 108, 40, 26], [90, 126, 44, 24]], battery: [90, 84]}
+    actors:
+      - {kind: vehicle, text: silver Honda City car, color: silver, path: [[0, 116, 52], [90, 116, 52]], activity: [[0, parked]]}
+      - {kind: person, text: person in white shirt, path: [[0, 112, 40], [35, 124, 44], [90, 124, 44]], activity: [[0, walking], [40, lying]]}
+  - name: Late fuel store check
+    start: "21:45:00"
+    duration_s: 90
+    flight: {path: [[0, 118, 74, 28], [90, 130, 78, 30]], battery: [34, 21], link: [80, 62]}
+    actors:
+      - {kind: hazard, text: smoke, path: [[25, 142, 82], [90, 142, 83]], activity: []}
